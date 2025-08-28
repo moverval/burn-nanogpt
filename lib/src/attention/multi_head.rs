@@ -22,12 +22,16 @@ impl<B: Backend> MultiHeadAttention<B> {
         let [batch_size, seq, embeddings] = input.dims();
         assert!(embeddings % self.heads == 0);
 
-        input.reshape([batch_size, seq, self.heads, embeddings / self.heads]).permute([0, 2, 1, 3])
+        input
+            .reshape([batch_size, seq, self.heads, embeddings / self.heads])
+            .permute([0, 2, 1, 3])
     }
 
     fn multi_head_reduce(input: Tensor<B, 4>) -> Tensor<B, 3> {
         let [batch_size, heads, seq, embeddings] = input.dims();
-        input.permute([0, 2, 1, 3]).reshape([batch_size, seq, heads * embeddings])
+        input
+            .permute([0, 2, 1, 3])
+            .reshape([batch_size, seq, heads * embeddings])
     }
 
     // [batch_size, seq, embeddings]

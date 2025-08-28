@@ -1,10 +1,14 @@
 #![recursion_limit = "256"]
 use std::path::Path;
 
-use burn::{backend::{wgpu::WgpuDevice, Autodiff, Wgpu}, optim::AdamConfig, tensor::{Shape, Tensor, TensorData}};
+use burn::{
+    backend::{Autodiff, Wgpu, wgpu::WgpuDevice},
+    optim::AdamConfig,
+    tensor::{Shape, Tensor, TensorData},
+};
 use burn_transformer::transformer::decoder::DecoderTransformerConfig;
 use model::NanoGptConfig;
-use training::{train, TrainingConfig};
+use training::{TrainingConfig, train};
 
 pub mod batcher;
 pub mod dataset;
@@ -15,7 +19,8 @@ fn main() {
     println!("Hello, world!");
     type MyBackend = Wgpu;
     type MyAutodiffBackend = Autodiff<MyBackend>;
-    let gpt_config = NanoGptConfig::new(DecoderTransformerConfig::new(16, 256, 256).with_d_blocks(2));
+    let gpt_config =
+        NanoGptConfig::new(DecoderTransformerConfig::new(16, 256, 256).with_d_blocks(2));
     let training_config = TrainingConfig::new(gpt_config, AdamConfig::new()).with_num_epochs(1);
     let device = WgpuDevice::default();
     train::<MyAutodiffBackend>(&Path::new("/tmp/nanogpt"), training_config, device);

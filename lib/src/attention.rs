@@ -62,10 +62,7 @@ pub struct AttentionConfig {
 }
 
 impl AttentionConfig {
-    pub fn new_self_attention(
-        query_size: usize,
-        output_size: usize,
-    ) -> AttentionConfig {
+    pub fn new_self_attention(query_size: usize, output_size: usize) -> AttentionConfig {
         AttentionConfig {
             query_size,
             output_size,

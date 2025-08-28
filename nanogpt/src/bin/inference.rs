@@ -2,12 +2,21 @@
 
 use std::path::Path;
 
-use burn::{backend::{wgpu::WgpuDevice, Wgpu}, config::Config, module::Module, prelude::Backend, record::{CompactRecorder, Recorder}};
+use burn::{
+    backend::{Wgpu, wgpu::WgpuDevice},
+    config::Config,
+    module::Module,
+    prelude::Backend,
+    record::{CompactRecorder, Recorder},
+};
 use nanogpt::{model::NanoGpt, training::TrainingConfig};
 
 fn infer<B: Backend>(dir: &str, device: &B::Device) -> NanoGpt<B> {
-    let config = TrainingConfig::load(&Path::new(&format!("{dir}/config.json"))).expect("Trained model should exist");
-    let record = CompactRecorder::new().load(format!("{dir}/model").into(), device).expect("Should find model");
+    let config = TrainingConfig::load(&Path::new(&format!("{dir}/config.json")))
+        .expect("Trained model should exist");
+    let record = CompactRecorder::new()
+        .load(format!("{dir}/model").into(), device)
+        .expect("Should find model");
     let model = config.model.init::<B>(device).load_record(record);
 
     model

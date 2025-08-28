@@ -34,6 +34,10 @@ impl FeedForwardConfig {
         let linear = LinearConfig::new(self.input_size, self.hidden_size).init::<B>(device);
         let linear2 = LinearConfig::new(self.hidden_size, self.output_size).init::<B>(device);
 
-        FeedForward { linear, linear2, relu: Relu }
+        FeedForward {
+            linear,
+            linear2,
+            relu: Relu,
+        }
     }
 }

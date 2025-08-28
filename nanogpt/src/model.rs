@@ -3,7 +3,7 @@ use burn::{
     module::Module,
     nn::loss::{CrossEntropyLoss, CrossEntropyLossConfig},
     prelude::Backend,
-    tensor::{activation::softmax, backend::AutodiffBackend, Int, Shape, Tensor, TensorData},
+    tensor::{Int, Shape, Tensor, TensorData, activation::softmax, backend::AutodiffBackend},
     train::{ClassificationOutput, TrainOutput, TrainStep, ValidStep},
 };
 use burn_transformer::transformer::decoder::{DecoderTransformer, DecoderTransformerConfig};
@@ -18,12 +18,22 @@ pub struct NanoGpt<B: Backend> {
 
 impl<B: Backend> NanoGpt<B> {
     pub fn text_to_tensor(device: &B::Device, text: &str, len: usize) -> Tensor<B, 2, Int> {
-        let index = if text.len() > len { text.len() - len } else { 0 };
+        let index = if text.len() > len {
+            text.len() - len
+        } else {
+            0
+        };
         let snippet = &text[index..];
         let mut tokens = Vec::with_capacity(len);
 
         for index in 0..len {
-            tokens.push(snippet.chars().nth(index).map(|chr| chr as u8).unwrap_or(0u8));
+            tokens.push(
+                snippet
+                    .chars()
+                    .nth(index)
+                    .map(|chr| chr as u8)
+                    .unwrap_or(0u8),
+            );
         }
 
         Tensor::from_data(TensorData::new(tokens, Shape::new([1, len])), device)
@@ -34,8 +44,9 @@ impl<B: Backend> NanoGpt<B> {
         let indices = Tensor::from_ints([tensor.clone().dims()[1] - 1], &tensor.clone().device());
         let [_, _, embds] = tensor.clone().dims();
         let output = tensor.clone().select(1, indices).reshape([embds]);
-        let temp_tensor: Tensor<B, 1> = Tensor::from_floats([temperature], &tensor.clone().device());
-        let output = softmax(output/temp_tensor, 0);
+        let temp_tensor: Tensor<B, 1> =
+            Tensor::from_floats([temperature], &tensor.clone().device());
+        let output = softmax(output / temp_tensor, 0);
 
         let mut rng = rand::rng();
         let mut num = rng.random_range(0.0..1.0);
@@ -52,7 +63,13 @@ impl<B: Backend> NanoGpt<B> {
         255u8 as char
     }
 
-    pub fn generate_sequence(&self, device: &B::Device, text: &str, context_window: usize, len: usize) -> String {
+    pub fn generate_sequence(
+        &self,
+        device: &B::Device,
+        text: &str,
+        context_window: usize,
+        len: usize,
+    ) -> String {
         let mut text = String::from(text);
         while text.len() < len {
             let tensor = Self::text_to_tensor(device, &text, context_window);

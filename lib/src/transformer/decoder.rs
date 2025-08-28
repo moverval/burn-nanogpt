@@ -62,15 +62,13 @@ impl DecoderTransformerConfig {
         let tokens = EmbeddingConfig::new(self.d_vocab, self.d_model).init::<B>(device);
         let blocks = (0..self.d_blocks)
             .map(|_| {
-                DecoderTransformerBlockConfig::new(
-                    self.d_heads,
-                    self.d_input,
-                    self.d_model,
-                )
-                .init::<B>(device)
+                DecoderTransformerBlockConfig::new(self.d_heads, self.d_input, self.d_model)
+                    .init::<B>(device)
             })
             .collect();
-        let output = LinearConfig::new(self.d_model, self.d_output).with_bias(false).init::<B>(device);
+        let output = LinearConfig::new(self.d_model, self.d_output)
+            .with_bias(false)
+            .init::<B>(device);
 
         DecoderTransformer {
             position,
@@ -127,13 +125,10 @@ impl DecoderTransformerBlockConfig {
     pub fn init<B: Backend>(&self, device: &B::Device) -> DecoderTransformerBlock<B> {
         let normalize1 = RmsNormConfig::new(self.d_model).init::<B>(device);
         let normalize2 = RmsNormConfig::new(self.d_model).init::<B>(device);
-        let attention = MultiHeadAttentionConfig::new(
-            self.d_heads,
-            self.d_model,
-            self.d_model,
-        )
-        .init::<B>(device);
-        let feed_forward = FeedForwardConfig::new(self.d_model, self.d_model, self.d_model).init::<B>(device);
+        let attention = MultiHeadAttentionConfig::new(self.d_heads, self.d_model, self.d_model)
+            .init::<B>(device);
+        let feed_forward =
+            FeedForwardConfig::new(self.d_model, self.d_model, self.d_model).init::<B>(device);
 
         DecoderTransformerBlock {
             normalize1,

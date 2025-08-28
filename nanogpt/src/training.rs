@@ -1,7 +1,17 @@
 use std::path::Path;
 
 use burn::{
-    config::Config, data::dataloader::DataLoaderBuilder, module::Module, optim::AdamConfig, prelude::Backend, record::CompactRecorder, tensor::backend::AutodiffBackend, train::{metric::{AccuracyMetric, LossMetric}, LearnerBuilder}
+    config::Config,
+    data::dataloader::DataLoaderBuilder,
+    module::Module,
+    optim::AdamConfig,
+    prelude::Backend,
+    record::CompactRecorder,
+    tensor::backend::AutodiffBackend,
+    train::{
+        LearnerBuilder,
+        metric::{AccuracyMetric, LossMetric},
+    },
 };
 
 use crate::{batcher::CharBatcher, dataset::CharDataset, model::NanoGptConfig};
@@ -47,15 +57,15 @@ pub fn train<B: AutodiffBackend>(path: &Path, config: TrainingConfig, device: B:
     let (train_dataset, test_dataset) = dataset.split(0.8);
 
     let dataloader_train = DataLoaderBuilder::new(batcher.clone())
-            .batch_size(config.batch_size)
-            .shuffle(config.seed)
-            .num_workers(config.num_workers)
-            .build(train_dataset);
+        .batch_size(config.batch_size)
+        .shuffle(config.seed)
+        .num_workers(config.num_workers)
+        .build(train_dataset);
     let dataloader_test = DataLoaderBuilder::new(batcher.clone())
-            .batch_size(config.batch_size)
-            .shuffle(config.seed)
-            .num_workers(config.num_workers)
-            .build(test_dataset);
+        .batch_size(config.batch_size)
+        .shuffle(config.seed)
+        .num_workers(config.num_workers)
+        .build(test_dataset);
 
     let model = config.model.init::<B>(&device);
 
@@ -68,16 +78,14 @@ pub fn train<B: AutodiffBackend>(path: &Path, config: TrainingConfig, device: B:
         .devices(vec![device.clone()])
         .num_epochs(config.num_epochs)
         .summary()
-        .build(
-            model,
-            config.optimizer.init(),
-            config.learning_rate,
-        );
+        .build(model, config.optimizer.init(), config.learning_rate);
 
     let model_trained = learner.fit(dataloader_train, dataloader_test);
 
     let mut model_path = path.to_path_buf();
     model_path.push("model");
 
-    model_trained.save_file(model_path.as_path(), &CompactRecorder::new()).expect("Model should save");
+    model_trained
+        .save_file(model_path.as_path(), &CompactRecorder::new())
+        .expect("Model should save");
 }
