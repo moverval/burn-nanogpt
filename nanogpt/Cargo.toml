@@ -1,0 +1,9 @@
+[package]
+name = "nanogpt"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+burn = { version = "0.18.0", features = ["dataset", "train", "wgpu"] }
+burn-transformer = { workspace = true }
+rand = "0.9.2"

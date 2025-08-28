@@ -1,0 +1,6 @@
+[workspace]
+resolver = "2"
+members = ["lib", "nanogpt"]
+
+[workspace.dependencies]
+burn-transformer = { path = "lib" }
